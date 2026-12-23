@@ -145,3 +145,13 @@ const layout = P => {
   P.nodes.forEach(n => { const k = d(n.id); let y = 40; for (let b = 0; b < k >> 2; b++) y += (tall[b] || 1) * 150 + 20; n.x = 40 + (k & 3) * 260; n.y = y + n.r * 150; delete n.r; }); return P;
 };
 SEED.forEach(layout);
+/* CSV text to rows and columns. Handles quotes, comma/semicolon/tab, and 1.234,5 as well as 1,234.5. */
+const parseCSV = txt => {
+  txt = txt.replace(/^\uFEFF/, ''); const head = txt.split(/\r?\n/, 1)[0], sep = [',', ';', '\t'].map(c => [head.split(c).length, c]).sort((a, b) => b[0] - a[0])[0][1], L = []; let r = [], f = '', q = false;
+  for (let i = 0; i < txt.length; i++) { const c = txt[i]; if (q) { if (c !== '"') f += c; else if (txt[i + 1] === '"') { f += c; i++; } else q = false; } else if (c === '"' && !f) q = true; else if (c === sep) { r.push(f); f = ''; } else if (c === '\n') { r.push(f); L.push(r); r = []; f = ''; } else if (c !== '\r') f += c; }
+  if (q) throw Error('A quote mark is never closed'); if (f || r.length) { r.push(f); L.push(r); }
+  const D = L.filter(x => x.some(v => v.trim())), h = D.shift() || []; if (h.length < 2 || !D.length) throw Error('Needs a header row, two columns and one row of data'); if (h.length > 40) throw Error('Up to 40 columns'); if (D.length > 5000) throw Error('Up to 5,000 rows'); const wide = D.findIndex(x => x.length > h.length); if (wide >= 0) throw Error(`Data row ${wide + 1} has more cells than the header`);
+  const names = []; h.forEach((x, i) => { const b = x.trim().replace(/\W+/g, '_').replace(/^_+|_+$/g, '').replace(/^(\d)/, 'c$1') || 'column_' + (i + 1); let k = b, j = 2; while (names.includes(k)) k = b + '_' + j++; names.push(k); });
+  const cols = names.map((c, i) => { const v = D.map(x => (x[i] || '').trim()), w = v.filter(Boolean), dot = w.some(x => x.includes(',')) ? /^-?(\d+|\d{1,3}(\.\d{3})+),\d+$|^-?\d{1,3}(\.\d{3})+$|^-?\d+$/ : null, us = sep === ';' ? /^-?\d+(\.\d+)?$/ : /^-?(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/, zero = w.some(x => /^-?0\d/.test(x)), num = !w.length || zero ? null : w.every(x => us.test(x)) ? x => +x.replace(/,/g, '') : dot && w.every(x => dot.test(x)) ? x => +x.replace(/\./g, '').replace(',', '.') : null; return { c, t: num ? 'number' : 'text', d: h[i].trim() || 'No heading', v: v.map(x => x === '' ? null : num ? num(x) : x) }; });
+  return { rows: D.map((_, j) => Object.fromEntries(cols.map(c => [c.c, c.v[j]]))), cols: cols.map(({ c, t, d }) => ({ c, t, d })) };
+};
