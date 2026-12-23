@@ -2,7 +2,9 @@
 
 Build a chain from data to decision, see how sure each step is, and sign off before anything is acted on.
 
-Live: https://yonaa.github.io/nalar-studio/
+Introduction: https://yonaa.github.io/nalar-studio/
+
+Demo: https://yonaa.github.io/nalar-studio/demo/
 
 **All data is fictional.** The three organisations, their customers, products, visits and every number are invented and generated from fixed seeds.
 
@@ -26,7 +28,7 @@ It starts at the share of filled, unrepeated cells and is multiplied at each ste
 `src/data.js` tables and projects · `src/engine.js` all calculations · `src/app.js` interface · `src/*.css` style
 
 ```sh
-./build.sh                                   # makes index.html, one file, no dependencies
+./build.sh                                   # makes demo/index.html, one file, no dependencies
 JSDOM_PATH=/path/to/jsdom node smoke.js      # 131 checks
 ```
 
