@@ -145,6 +145,13 @@ const layout = P => {
   P.nodes.forEach(n => { const k = d(n.id); let y = 40; for (let b = 0; b < k >> 2; b++) y += (tall[b] || 1) * 150 + 20; n.x = 40 + (k & 3) * 260; n.y = y + n.r * 150; delete n.r; }); return P;
 };
 SEED.forEach(layout);
+/* Dates such as 2026-05-14, 14/05/2026 or 5/14/26 to months. Null if the column is not all dates. */
+const months = v => {
+  const w = v.filter(x => x != null); if (!w.length) return null; const M = w.map(x => /^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})(?:[T ].*)?$/.exec(x) || /^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4}|\d{2})(?:[T ].*)?$/.exec(x)); if (M.some(m => !m)) return null;
+  const iso = M[0][1].length === 4; if (M.some(m => (m[1].length === 4) !== iso)) return null; const a = iso ? 0 : Math.max(...M.map(m => +m[1])), b = iso ? 0 : Math.max(...M.map(m => +m[2])), us = b > 12;
+  const f = m => { const [y, mo, d] = iso ? [m[1], m[2], m[3]] : us ? [m[3], m[1], m[2]] : [m[3], m[2], m[1]]; return +mo < 1 || +mo > 12 || +d < 1 || +d > 31 ? null : `${y.length === 2 ? '20' + y : y}-${String(+mo).padStart(2, '0')}`; }; const out = M.map(f); if (out.includes(null)) return null; let i = 0;
+  return { v: v.map(x => x == null ? null : out[i++]), how: iso ? '' : us ? ', read as month/day' : a > 12 ? ', read as day/month' : ', read as day/month (the file does not settle it)' };
+};
 /* CSV text to rows and columns. Handles quotes, comma/semicolon/tab, and 1.234,5 as well as 1,234.5. */
 const parseCSV = txt => {
   txt = txt.replace(/^\uFEFF/, ''); const head = txt.split(/\r?\n/, 1)[0], sep = [',', ';', '\t'].map(c => [head.split(c).length, c]).sort((a, b) => b[0] - a[0])[0][1], L = []; let r = [], f = '', q = false;
@@ -153,5 +160,6 @@ const parseCSV = txt => {
   const D = L.filter(x => x.some(v => v.trim())), h = D.shift() || []; if (h.length < 2 || !D.length) throw Error('Needs a header row, two columns and one row of data'); if (h.length > 40) throw Error('Up to 40 columns'); if (D.length > 5000) throw Error('Up to 5,000 rows'); const wide = D.findIndex(x => x.length > h.length); if (wide >= 0) throw Error(`Data row ${wide + 1} has more cells than the header`);
   const names = []; h.forEach((x, i) => { const b = x.trim().replace(/\W+/g, '_').replace(/^_+|_+$/g, '').replace(/^(\d)/, 'c$1') || 'column_' + (i + 1); let k = b, j = 2; while (names.includes(k)) k = b + '_' + j++; names.push(k); });
   const cols = names.map((c, i) => { const v = D.map(x => (x[i] || '').trim()), w = v.filter(Boolean), dot = w.some(x => x.includes(',')) ? /^-?(\d+|\d{1,3}(\.\d{3})+),\d+$|^-?\d{1,3}(\.\d{3})+$|^-?\d+$/ : null, us = sep === ';' ? /^-?\d+(\.\d+)?$/ : /^-?(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/, zero = w.some(x => /^-?0\d/.test(x)), num = !w.length || zero ? null : w.every(x => us.test(x)) ? x => +x.replace(/,/g, '') : dot && w.every(x => dot.test(x)) ? x => +x.replace(/\./g, '').replace(',', '.') : null; return { c, t: num ? 'number' : 'text', d: h[i].trim() || 'No heading', v: v.map(x => x === '' ? null : num ? num(x) : x) }; });
+  [...cols].forEach(c => { const m = c.t === 'text' && months(c.v); if (!m) return; let k = c.c + '_month', j = 2; while (cols.some(x => x.c === k)) k = c.c + '_month_' + j++; cols.splice(cols.indexOf(c) + 1, 0, { c: k, t: 'text', d: `Month of ${c.d}${m.how}`, v: m.v }); }); // ready for Group and Forecast
   return { rows: D.map((_, j) => Object.fromEntries(cols.map(c => [c.c, c.v[j]]))), cols: cols.map(({ c, t, d }) => ({ c, t, d })) };
 };

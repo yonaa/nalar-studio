@@ -11,7 +11,7 @@ Live: https://yonaa.github.io/nalar-studio/
 - **Projects:** six worked examples across three organisations. Each one ends in a plain sentence, a confidence figure and a status.
 - **Canvas:** thirteen kinds of step (table, clean, filter, join, group, calculate, rank, score, forecast, link two numbers, what if, approval gate, output). Drag cards, link them, and every result updates at once. On a phone the canvas becomes a list.
 - **Data library:** nine linked tables, 1,400+ rows, with column meanings, ranges, blanks and repeats.
-- **Your own data:** add a CSV or TSV file (up to 5,000 rows, 2 MB). It stays in your browser and is never uploaded.
+- **Your own data:** add a CSV or TSV file (up to 5,000 rows, 2 MB). It stays in your browser and is never uploaded. Date columns get a month column, ready to forecast.
 - **Organisations and files:** add your own organisation, save a project with its tables as a `.nalar.json` file, and open it in another browser. Files are checked before they are added.
 - **Templates:** start a new project from any of the six worked examples.
 - **Sign-off:** weak conclusions are held, close ones go to a named person. A sign-off lapses when the data or steps behind it change.
@@ -27,7 +27,7 @@ It starts at the share of filled, unrepeated cells and is multiplied at each ste
 
 ```sh
 ./build.sh                                   # makes index.html, one file, no dependencies
-JSDOM_PATH=/path/to/jsdom node smoke.js      # 123 checks
+JSDOM_PATH=/path/to/jsdom node smoke.js      # 129 checks
 ```
 
 Work is kept in the browser only (localStorage). Font: Libre Franklin, SIL Open Font License.
