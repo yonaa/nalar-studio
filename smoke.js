@@ -22,6 +22,7 @@ const boot = (pre, claude) => new JSDOM(html, { runScripts: 'dangerously', url: 
   await click(card('l')); await click('#ins [data-cut]'); ok(/Connect an input/.test(card('l').textContent), 'cut link reported'); await set('#f-in', 'j'); ok(/On hold/.test(card('l').textContent), 'decision without a gate is held');
   // errors name the cause
   await go('p-revenue'); await click(card('b')); await set('#f-by', 'plan'); ok(/Column “month”/.test(card('c').textContent) && /Waiting for/.test(card('d').textContent), 'missing column explained'); await click('[data-act="undo"]');
+  await click(card('c')); await set('#f-last', 'drop'); ok(/2026-12 left out/.test($('#live').textContent) && /in 2026-11 to/.test($('#live').textContent), 'unfinished month left out'); await click('[data-act="undo"]'); ok(!/left out/.test($('#live').textContent), 'last month back');
   // what-if slider, inside and outside the tested range
   await go('p-price'); await click(card('c')); await set('#f-pct', '40', 'input'); ok(/Outside the tested range/.test($('#live').textContent) && /Needs sign-off|On hold/.test(card('d').textContent), 'stretch lowers confidence'); await set('#f-pct', '40'); await click('[data-act="undo"]'); ok(/-10%/.test(card('c').textContent), 'slider is one undo step');
   // build a project by hand

@@ -27,7 +27,7 @@ It starts at the share of filled, unrepeated cells and is multiplied at each ste
 
 ```sh
 ./build.sh                                   # makes index.html, one file, no dependencies
-JSDOM_PATH=/path/to/jsdom node smoke.js      # 129 checks
+JSDOM_PATH=/path/to/jsdom node smoke.js      # 131 checks
 ```
 
 Work is kept in the browser only (localStorage). Font: Libre Franklin, SIL Open Font License.
