@@ -31,3 +31,7 @@ JSDOM_PATH=/path/to/jsdom node smoke.js      # 131 checks
 ```
 
 Work is kept in the browser only (localStorage). Font: Libre Franklin, SIL Open Font License.
+
+## Spacing
+
+Comfort or Compact, in the same menu as the theme. Compact is the default with a mouse on a wide window; touch screens start on Comfort and phones always use it. Test: `node smoke-density.js`.
